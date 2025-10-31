@@ -1,0 +1,13 @@
+Add an extra volume in storage and start the vm.
+sudo -s
+lsblk
+pvcreate /dev/sdb
+vgcreate demo-vg /dev/sdb
+lvcreate -L 10G -n demo-lv demo-vg
+mkfs.ext4 /dev/demo-vg/demo-lv
+mkdir /mnt/lvm-demo
+mount /dev/demo-vg/demo-lv /mnt/lvm-demo
+lvresize --size -1G demo-vg/demo-lv
+lvdisplay
+resize2fs /dev/demo-vg/demo-lv
+df -h

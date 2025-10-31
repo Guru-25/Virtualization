@@ -1,0 +1,39 @@
+Bridge
+sudo apt install bridge-utils
+sudo -s
+brctl addbr br-cloud
+brctl addif br-cloud enp0s3
+ip addr flush dev enp0s3
+ifconfig enp0s3 0
+ifconfig br-cloud 10.0.2.15 netmask 255.255.255.0
+route add default gw 10.0.2.2 dev br-cloud
+ip a
+route -n
+brctl show
+
+OpenVSwitch
+sudo apt update
+sudo apt install openvswitch-switch
+sudo systemctl status openvswitch-switch
+If inactive,
+sudo systemctl start openvswitch-switch
+sudo systemctl enable openvswitch-switch
+ip netns add VRF1
+ip netns add VRF2
+ip link add veth1 type veth peer name veth2
+ip link add veth3 type veth peer name veth4
+ip link set veth1 netns VRF1
+ip link set veth3 netns VRF2
+ip netns exec VRF1 ip addr add 10.0.0.1/24 dev veth1
+ip netns exec VRF2 ip addr add 10.0.0.2/24 dev veth3
+ip netns exec VRF1 ip link set veth1 up
+ip netns exec VRF2 ip link set veth3 up
+sudo ovs-vsctl add-br ovs-br0
+sudo ovs-vsctl add-port ovs-br0 veth2
+sudo ovs-vsctl add-port ovs-br0 veth4
+ip link set veth2 up
+ip link set veth4 up
+ip netns exec VRF1 ping 10.0.0.2
+sudo ovs-vsctl show
+ip netns exec VRF1 ip link show
+ip netns exec VRF2 ip link show 

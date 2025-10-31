@@ -1,0 +1,35 @@
+sudo apt install qemu-kvm libvirt-bin bridge-utils virt-manager qemu-system libvirt-daemon-system libvirt-clients
+sudo nano /etc/libvirt/libvirtd.conf
+listen_addr='0.0.0.0'
+unix_sock_group='librvirt'
+unix_sock_ro_perms='0777'
+unix_sock_rw_perms='0777'
+unix_sock_dir='/var/run/libvirt'
+auth_unix_ro='none'
+auth_unix_rw='none'
+
+newgrp libvirt
+sudo usermod -aG libvirt $(whoami)
+log out and log back in again
+groups
+sudo systemctl start libvirtd
+sudo systemctl status libvirtd
+virsh list --all
+virsh version
+virsh nodeinfo
+Create new VM
+Open virtualization manager
+Right click on QEMU/KVM and create new VM
+wget https://download.cirros-cloud.net/0.5.1/cirros-0.5.1-x86_64-disk.img
+Assign space and memory
+Start the VM
+
+sudo qemu-img create -f qcow2 ubuntu_vm.qcow2 10G
+sudo qemu-img resize ubuntu_vm.qcow2 +10G
+qemu-img info ubuntu_vm.qcow2
+vm: sudo growpart /dev/vda1
+vm: sudo resize2fs /dev/vda1
+
+qemu-img convert -O vdi ubuntu_vm.qcow2 ubuntu_vm.vdi
+qemu-img convert -O vdi ubuntu_vm.qcow2 ubuntu_vm.vhd
+qemu-img convert -O vdi ubuntu_vm.qcow2 ubuntu_vm.img

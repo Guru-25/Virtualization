@@ -1,0 +1,101 @@
+shared folder - D:\FileShare in both vms, machine folder, auto mount
+bridged network both
+
+shared folder:
+install guest
+sudo apt install build-essential dkms perl linux-headers-$(uname -r)
+sudo sh /media/$USER/VBox_Gas_7.1.10/VBoxLinuxAdditions.run
+ls /media
+sudo usermod -aG vboxsf $USER
+restart
+groups
+vm1: /media/sf_
+vm2: /media/sf_
+
+---
+
+nfs:
+sudo apt update
+sudo apt install nfs-kernel-server nfs-common
+
+vm1:
+sudo mkdir -p /srv/nfsshare
+sudo chown nobody:nogroup /srv/nfsshare
+sudo chmod 777 /srv/nfsshare
+ip a | grep inet
+sudo nano /etc/exports
+/srv/nfsshare <VM2_IP>(rw,sync,no_subtree_check)
+sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+sudo ufw allow from <VM1 ip> to any port nfs
+
+vm2:
+sudo mkdir -p /mnt/nfs_vm1
+sudo mount <VM1_IP>:/srv/nfsshare /mnt/nfs_vm1
+cd /mnt/nfs_vm1
+echo "Hello from VM2" > testfile.txt
+
+vm1:
+cat /srv/nfsshare/testfile.txt
+
+---
+
+scp:
+
+sudo apt install openssh-server
+sudo systemctl status ssh
+sudo systemctl start ssh
+sudo ufw allow 22/tcp
+sudo ufw enable
+create a file and get the path by realpath <filename>
+scp <source_filename> <server_user>@<server_ip_addr>:/home/<server_user>/
+scp <server_user>@<server_ip_addr>:/home/<server_user>/<source_filename> <destination>
+
+---
+
+ftp:
+vm1:
+sudo apt install vsftpd -y
+sudo systemctl enable --now vsftpd
+sudo nano /etc/vsftpd.conf
+listen=YES
+write_enable=YES
+pasv_enable=YES
+pasv_min_port=40000
+pasv_max_port=40100
+chroot_local_user=YES
+listen_ipv6=NO
+sudo chmod u+w /home/<user>
+sudo mkdir /home/guru/uploads
+sudo chown <user>:<user> /home/<user>/uploads
+sudo ufw allow 21/tcp
+sudo ufw allow 40000:40100/tcp
+sudo ufw enable
+sudo systemctl daemon-reload
+sudo systemctl restart vsftpd
+sudo systemctl enable vsftpd
+
+vm2:
+sudo apt install ftp -y
+ftp <vm1 ip>
+passive
+cd uploads
+put file.txt
+edit in vm1
+get file.txt
+
+---
+
+http:
+vm1:
+mkdir httpfileshare
+cd httpfileshare
+touch httpfile.txt
+echo "Hello from vm1" > httpfile.txt
+sudo ufw allow 8080:8080/tcp
+sudo ufw enable
+python3 -m http.server 8080
+
+vm2:
+wget http://<VM1_IP>:8080/httpfile.txt
+cat httpfile.txt

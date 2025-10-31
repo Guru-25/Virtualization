@@ -1,0 +1,9 @@
+ping - host only in both
+vm to vm:
+ip a | grep inet
+vm1: ping vm2
+vm2: ping vm1
+
+vm native
+windows: ifconfig
+vm: ping windows

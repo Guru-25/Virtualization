@@ -1,0 +1,9 @@
+New-VM -Name "tcevm" -MemoryStartupBytes 2GB -NewVHDPath "D:\tcevm.vhdx" -NewVHDSizeBytes 60GB -Path "D:\"
+Get-VM
+Connect-VMNetworkAdapter -VMName "tcevm" -SwitchName "Intel(R) Ethernet Connection (2) I219-LM - Virtual Switch"
+Set-VMDvdDrive -VMName "tcevm" -Path "C:\ubuntu-18.04-desktop-amd64.iso"
+vmconnect localhost "Example1VM"
+Start-VM -Name "tcevm"
+Stop-VM -Name "tcevm"
+Restart-VM -name "Example1VM"
+vmconnect localhost "Example1VM"
